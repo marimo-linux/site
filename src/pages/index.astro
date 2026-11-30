@@ -1,0 +1,184 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import Layout from '../layouts/Layout.astro';
+import installer from '../assets/installer.png';
+
+const base = 'https://dl.marimo.minittu.net/iso/latest';
+const repo = 'https://github.com/marimo-linux/marimo';
+const fingerprint = '424A 3E2C 5973 4814 0377  2CF5 3C84 6F23 94D0 93C1';
+
+const features = [
+  ['最初から日本語', 'language', '表示言語・ロケール(ja_JP.UTF-8)・タイムゾーン(Asia/Tokyo)・日本語キーボード(jp106)が設定済みです。'],
+  ['日本語入力をプリインストール', 'keyboard', 'fcitx5 + Mozcで、インストール直後から日本語を入力できます。'],
+  ['KDE Plasmaデスクトップ', 'device-desktop', 'Wayland、Noto CJKフォント、Firefox(日本語版)を同梱しています。'],
+  ['グラフィカルインストーラー', 'disc', 'Calamaresで、ディスクの選択とユーザー作成だけでインストールできます。UEFI・BIOSの両方に対応。'],
+  ['アップデートのお知らせ', 'bell', '更新があるとデスクトップに通知が出て、ボタン1つで更新できます。'],
+  ['日本のミラーを優先', 'world', '日本国内のミラーから取得し、reflectorが週1回、速い順に並べ直します。'],
+  ['NVIDIA対応', 'gpu', 'RTX 20/GTX 16シリーズ以降のGPUでは、オープンカーネルモジュール版ドライバー(nvidia-open)で動作します。'],
+  ['Flatpak対応', 'package', 'Flathubが登録済みで、Discoverからアプリを探してインストールできます。'],
+  ['素のArch Linux', 'book', 'パッケージはArch公式リポジトリをそのまま使うので、Archの資料やパッケージがそのまま使えます。'],
+];
+
+const requirements = [
+  ['CPU', 'x86_64'],
+  ['メモリ', '2GB以上(4GB以上推奨)'],
+  ['ストレージ', '20GB以上'],
+  ['起動方式', 'UEFIまたはBIOS(Secure Bootは未対応のため無効にしてください)'],
+];
+
+const steps = [
+  'ISOイメージをUSBメモリに書き込みます(Rufus、balenaEtcher、ddなど)',
+  'USBメモリから起動すると、ライブ環境のデスクトップが自動で開きます',
+  'デスクトップの「Marimo Linuxをインストール」をダブルクリックします',
+  '画面の案内に従って、ディスクとユーザー名・パスワードを設定します',
+  '完了したら再起動し、USBメモリを抜きます',
+];
+
+const packages = [
+  ['marimo-release', 'os-release、ロゴ、初回ログイン時の設定'],
+  ['marimo-keyring', 'リポジトリ署名用の公開鍵'],
+  ['marimo-update-notifier', 'アップデートの通知と「システムを更新」'],
+  ['calamares', 'インストーラー(ライブ環境のみ。インストール後は削除)'],
+  ['ckbcomp', 'Calamaresが使うキーボード設定ツール'],
+];
+
+const verify = `sha256sum -c marimo-x86_64.iso.sha256
+curl -fsSLO https://raw.githubusercontent.com/marimo-linux/marimo/master/pkgs/marimo-keyring/marimo.gpg
+gpg --import marimo.gpg
+gpg --verify marimo-x86_64.iso.sig marimo-x86_64.iso`;
+
+const repoConf = `[marimo]
+SigLevel = Required
+Server = https://github.com/marimo-linux/marimo/releases/download/repo-$arch`;
+---
+
+<Layout title="Marimo Linux - 日本語ですぐ使えるArch Linuxベースのディストリビューション">
+  <header class="sticky top-0 z-10 border-b border-slate-200/70 bg-white/80 backdrop-blur">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
+      <a href="#" class="flex items-center gap-2 font-semibold">
+        <img src="/logo.svg" alt="" class="size-8" />
+        Marimo Linux
+      </a>
+      <nav class="flex items-center gap-6 text-sm text-slate-600">
+        <a href="#features" class="hidden hover:text-brand-700 sm:block">特徴</a>
+        <a href="#install" class="hidden hover:text-brand-700 sm:block">インストール</a>
+        <a href="#repo" class="hidden hover:text-brand-700 sm:block">リポジトリ</a>
+        <a href={repo} class="hover:text-brand-700" aria-label="GitHub"><Icon name="tabler:brand-github" class="size-5" /></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="bg-gradient-to-b from-brand-50 to-white">
+      <div class="mx-auto max-w-5xl px-6 pt-20 pb-16 text-center">
+        <img src="/logo.svg" alt="Marimo Linux" class="mx-auto size-32 drop-shadow-lg" />
+        <h1 class="mt-8 text-4xl font-bold tracking-tight sm:text-6xl">Marimo Linux</h1>
+        <p class="mx-auto mt-5 max-w-xl text-lg text-slate-600">
+          はじめやすい、日本語ですぐ使えるArch Linuxベースのディストリビューション。
+        </p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <a href={`${base}/marimo-x86_64.iso`} class="inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-brand-700">
+            <Icon name="tabler:download" class="size-5" />
+            ISOをダウンロード
+          </a>
+          <a href={repo} class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 font-semibold transition hover:border-brand-500 hover:text-brand-700">
+            <Icon name="tabler:brand-github" class="size-5" />
+            GitHubで見る
+          </a>
+        </div>
+        <Image src={installer} alt="Marimo Linuxのインストーラー" class="mx-auto mt-14 w-full max-w-3xl rounded-xl shadow-2xl ring-1 ring-slate-900/10" />
+      </div>
+    </section>
+
+    <section id="features" class="mx-auto max-w-5xl scroll-mt-16 px-6 py-20">
+      <h2 class="text-3xl font-bold">特徴</h2>
+      <p class="mt-3 text-slate-600">インストールしてすぐ日本語で使えることを目指しています。</p>
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map(([title, icon, body]) => (
+          <div class="rounded-2xl border border-slate-200 p-6 transition hover:border-brand-300 hover:shadow-md">
+            <Icon name={`tabler:${icon}`} class="size-7 text-brand-500" />
+            <h3 class="mt-3 font-semibold text-brand-700">{title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">{body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="install" class="scroll-mt-16 bg-slate-50 py-20">
+      <div class="mx-auto max-w-5xl px-6">
+        <h2 class="text-3xl font-bold">インストール</h2>
+
+        <div class="mt-10 grid gap-12 lg:grid-cols-2">
+          <div>
+            <h3 class="text-lg font-semibold">動作環境</h3>
+            <dl class="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+              {requirements.map(([k, v]) => (
+                <div class="flex gap-4 px-5 py-3 text-sm">
+                  <dt class="w-24 shrink-0 font-medium text-slate-500">{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div>
+            <h3 class="text-lg font-semibold">手順</h3>
+            <ol class="mt-4 space-y-3">
+              {steps.map((s, i) => (
+                <li class="flex gap-3 text-sm">
+                  <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-bold text-white">{i + 1}</span>
+                  <span class="pt-0.5">{s}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+
+        <h3 class="mt-14 text-lg font-semibold">ダウンロード</h3>
+        <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm">
+          {[
+            ['ISOイメージ', 'marimo-x86_64.iso', 'disc'],
+            ['SHA256チェックサム', 'marimo-x86_64.iso.sha256', 'hash'],
+            ['GPG署名', 'marimo-x86_64.iso.sig', 'signature'],
+          ].map(([label, file, icon]) => (
+            <a href={`${base}/${file}`} class="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-3 last:border-0 hover:bg-brand-50">
+              <span class="flex items-center gap-2 font-medium"><Icon name={`tabler:${icon}`} class="size-5 text-brand-500" />{label}</span>
+              <span class="flex items-center gap-2 truncate font-mono text-xs text-slate-500">{file}<Icon name="tabler:download" class="size-4 shrink-0" /></span>
+            </a>
+          ))}
+        </div>
+        <p class="mt-3 text-sm text-slate-500">
+          上のURLは常に最新版を指します。版を指定したい場合は<a href="https://dl.marimo.minittu.net/iso/latest.json" class="text-brand-700 underline">latest.json</a>を参照してください(直近の2版が残っています)。
+        </p>
+
+        <h3 class="mt-12 text-lg font-semibold">ダウンロードしたISOの確認</h3>
+        <p class="mt-2 text-sm text-slate-600">書き込む前に、チェックサムと署名を確認してください。</p>
+        <pre class="mt-4 overflow-x-auto rounded-2xl bg-slate-900 p-5 font-mono text-sm leading-relaxed text-slate-100"><code>{verify}</code></pre>
+        <p class="mt-3 text-sm text-slate-600">
+          署名鍵のフィンガープリント: <code class="rounded bg-slate-200 px-1.5 py-0.5 font-mono text-xs">{fingerprint}</code>
+        </p>
+      </div>
+    </section>
+
+    <section id="repo" class="mx-auto max-w-5xl scroll-mt-16 px-6 py-20">
+      <h2 class="text-3xl font-bold">[marimo] リポジトリ</h2>
+      <p class="mt-3 text-slate-600">
+        Marimo独自のパッケージは、署名付きのpacmanリポジトリとしてGitHub Releasesで配布しています。インストール済みのシステムには最初から登録されています。
+      </p>
+      <pre class="mt-6 overflow-x-auto rounded-2xl bg-slate-900 p-5 font-mono text-sm leading-relaxed text-slate-100"><code>{repoConf}</code></pre>
+      <div class="mt-8 overflow-hidden rounded-2xl border border-slate-200 text-sm">
+        {packages.map(([name, desc]) => (
+          <div class="flex flex-col gap-1 border-b border-slate-100 px-5 py-3 last:border-0 sm:flex-row sm:gap-6">
+            <code class="w-60 shrink-0 font-mono text-brand-700">{name}</code>
+            <span class="text-slate-600">{desc}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 py-10 text-center text-sm text-slate-500">
+    <p>Marimo Linux独自のファイルは<a href={`${repo}/blob/master/LICENSE`} class="text-brand-700 underline">MITライセンス</a>です。</p>
+    <p class="mt-2"><a href={repo} class="hover:text-brand-700">github.com/marimo-linux/marimo</a></p>
+  </footer>
+</Layout>
