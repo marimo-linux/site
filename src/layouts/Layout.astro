@@ -2,6 +2,7 @@
 import '../styles/global.css';
 
 const { title = 'Marimo Linux', description = 'はじめやすい、日本語ですぐ使えるArch Linuxベースのディストリビューション' } = Astro.props;
+const ogImage = new URL('/og.png', Astro.site);
 ---
 
 <!doctype html>
@@ -13,6 +14,11 @@ const { title = 'Marimo Linux', description = 'はじめやすい、日本語で
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.url} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
   </head>
